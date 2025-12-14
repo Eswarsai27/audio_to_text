@@ -1,0 +1,5 @@
+flask
+vosk
+sounddevice
+langdetect
+requests

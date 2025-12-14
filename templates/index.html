@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Offline Audio Transcription Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 20px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        #controls {
+            margin-bottom: 15px;
+        }
+
+        #controls a {
+            display: inline-block;
+            margin-right: 10px;
+            padding: 8px 12px;
+            background: #007BFF;
+            color: white;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        #controls a:hover {
+            background: #0056b3;
+        }
+
+        #controls select {
+            padding: 6px;
+            border-radius: 5px;
+            margin-left: 5px;
+        }
+
+        #log {
+            background: #fff;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .entry {
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .timestamp {
+            font-size: 0.85em;
+            color: #777;
+        }
+
+        .lang {
+            font-weight: bold;
+            margin-left: 5px;
+            color: #007BFF;
+        }
+
+        .text {
+            margin-top: 5px;
+            font-size: 15px;
+        }
+
+        audio {
+            margin-top: 6px;
+            width: 300px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>🎤 Offline Transcription Dashboard</h1>
+
+<div id="controls">
+    <a href="/download/txt">⬇ Download TXT</a>
+    <a href="/download/csv">⬇ Download CSV</a>
+
+    <label>
+        Filter Language:
+        <select id="langFilter" onchange="fetchData()">
+            <option value="all">All</option>
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="es">Spanish</option>
+        </select>
+    </label>
+</div>
+
+<div id="log"></div>
+
+<script>
+    async function fetchData() {
+        const lang = document.getElementById("langFilter").value;
+        const res = await fetch(`/data?lang=${lang}`);
+        const data = await res.json();
+
+        const log = document.getElementById("log");
+        log.innerHTML = "";
+
+        data.forEach(item => {
+            const div = document.createElement("div");
+            div.className = "entry";
+
+            div.innerHTML = `
+                <div class="timestamp">
+                    ${item.timestamp}
+                    <span class="lang">[${item.language}]</span>
+                </div>
+                <div class="text">${item.text}</div>
+                ${
+                    item.audio_file
+                    ? `<audio controls src="/audio_clips/${item.audio_file}"></audio>`
+                    : ""
+                }
+            `;
+
+            log.appendChild(div);
+        });
+
+        log.scrollTop = log.scrollHeight;
+    }
+
+    setInterval(fetchData, 2000);
+    fetchData();
+</script>
+
+</body>
+</html>
